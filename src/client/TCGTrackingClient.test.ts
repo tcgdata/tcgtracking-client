@@ -30,7 +30,7 @@ describe('TCGTrackingClient', () => {
   let client: TCGTrackingClient;
 
   beforeAll(() => {
-    server.listen({ onUnhandledRequest: 'error' });
+    server.listen({ onUnhandledFrame: 'error' });
   });
 
   beforeEach(() => {
