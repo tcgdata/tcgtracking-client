@@ -6,6 +6,7 @@ describe('index', () => {
       // Constants
       SET_TYPE: expect.any(Object),
       PRODUCT_TYPE: expect.any(Object),
+      PRODUCT_DETAIL_EXTENDED_DATA_ATTRIBUTE_NAME: expect.any(Object),
       CARD_TRADER_PROPERTY_TYPE: expect.any(Object),
       CARD_TRADER_PRODUCT_TYPE: expect.any(Object),
       SKU_CONDITION: expect.any(Object),

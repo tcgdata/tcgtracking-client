@@ -9,6 +9,7 @@ import {
   SetList,
   ProductPriceList,
   SetSearchList,
+  ProductDetailList,
 } from '../schemas';
 import { CATEGORY_ID, PRODUCT_TYPE } from '../constants';
 import {
@@ -29,7 +30,7 @@ describe('TCGTrackingClient', () => {
   let client: TCGTrackingClient;
 
   beforeAll(() => {
-    server.listen({ onUnhandledRequest: 'error' });
+    server.listen({ onUnhandledFrame: 'error' });
   });
 
   beforeEach(() => {
@@ -279,6 +280,67 @@ describe('TCGTrackingClient', () => {
         // @ts-expect-error Testing bad input
         client.getProducts(faker.number.int(), faker.number.int(), productType)
       ).rejects.toThrow(`Product type "${productType}" is invalid, must be one of: cards, sealed.`);
+    });
+  });
+
+  describe('getProductDetails', () => {
+    test('Returns a list of product details', async () => {
+      const categoryId = faker.number.int();
+      const setId = faker.number.int();
+      const expectedResult: ProductDetailList = {
+        results: [
+          {
+            productId: faker.number.int(),
+            name: faker.lorem.words(),
+            cleanName: faker.lorem.words(),
+            imageUrl: faker.internet.url(),
+            categoryId: faker.number.int(),
+            groupId: faker.number.int(),
+            url: faker.internet.url(),
+            modifiedOn: faker.date.recent().toISOString(),
+            imageCount: faker.number.int(),
+            presaleInfo: {
+              isPresale: faker.datatype.boolean(),
+              releasedOn: faker.date.past().toISOString().split('T')[0],
+              note: faker.lorem.sentences(),
+            },
+            extendedData: [
+              {
+                name: faker.lorem.words(),
+                displayName: faker.lorem.words(),
+                value: faker.lorem.words(),
+              },
+            ],
+          },
+        ],
+        errors: [],
+        success: faker.datatype.boolean(),
+        totalItems: faker.number.int(),
+      };
+
+      server.use(
+        http.get(
+          `https://openapi.tcgtracking.com/v1/${categoryId}/sets/${setId}/product-detail`,
+          () => HttpResponse.json(expectedResult)
+        )
+      );
+
+      const products = await client.getProductDetails(categoryId, setId);
+      expect(products).toStrictEqual(expectedResult);
+    });
+
+    test('Throws if attempting to query a non-integer category', async () => {
+      // @ts-expect-error Testing bad input
+      await expect(client.getProductDetails('not/a/number', faker.number.int())).rejects.toThrow(
+        'Category "not/a/number" is invalid, must be a positive integer.'
+      );
+    });
+
+    test('Throws if attempting to query a non-integer set', async () => {
+      // @ts-expect-error Testing bad input
+      await expect(client.getProductDetails(faker.number.int(), 'not/a/number')).rejects.toThrow(
+        'Set "not/a/number" is invalid, must be a positive integer.'
+      );
     });
   });
 
