@@ -17,6 +17,7 @@ import {
   SetSearchListSchema,
   ProductPriceList,
   ProductPriceListSchema,
+  ProductDetailListSchema,
 } from '../schemas';
 import { HTTPError, ValidationError } from '../error';
 import { isValidId } from '../utils';
@@ -89,6 +90,21 @@ export class TCGTrackingClient {
     }
 
     return this.#requestAndParse(`/v1/${categoryId}/sets/${setId}`, ProductListSchema);
+  }
+
+  public async getProductDetails(categoryId: number, setId: number) {
+    if (!isValidId(categoryId)) {
+      throw new ValidationError(`Category "${categoryId}" is invalid, must be a positive integer.`);
+    }
+
+    if (!isValidId(setId)) {
+      throw new ValidationError(`Set "${setId}" is invalid, must be a positive integer.`);
+    }
+
+    return this.#requestAndParse(
+      `/v1/${categoryId}/sets/${setId}/product-detail`,
+      ProductDetailListSchema
+    );
   }
 
   public async getProduct(productId: number): Promise<ExpandedProduct> {

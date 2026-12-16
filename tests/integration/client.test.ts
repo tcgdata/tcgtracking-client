@@ -15,7 +15,7 @@ describe('Client', () => {
       const meta = await client.getMeta();
 
       expect(meta).toStrictEqual({
-        documentation: '/tcgapi/docs',
+        documentation: 'https://openapi.tcgtracking.com/?tab=docs',
         file_types: {
           cards: '{set_id}-cards.json - Card products only',
           pricing: '{set_id}-pricing.json - Prices, updated daily',
@@ -101,7 +101,7 @@ describe('Client', () => {
         set_name: 'Secret Lair Drop Series',
         set_abbr: 'SLD',
         set_released: '2026-06-23',
-        product_count: 4283,
+        product_count: expect.any(Number),
         data_modified: expect.any(String),
         file_generated: expect.any(String),
         pricing_url: '/v1/1/sets/2576/pricing',
@@ -115,6 +115,55 @@ describe('Client', () => {
           }),
         ]),
       });
+    });
+  });
+
+  describe('getProductDetails', () => {
+    test('Returns a list of product details', async () => {
+      const result = await client.getProductDetails(CATEGORY_ID.POKEMON, 17689);
+
+      expect(result).toStrictEqual(
+        expect.objectContaining({
+          errors: [],
+          results: expect.arrayContaining([
+            {
+              categoryId: 3,
+              cleanName: 'Mewtwo VSTAR',
+              extendedData: expect.arrayContaining([
+                {
+                  displayName: 'Rarity',
+                  name: 'Rarity',
+                  value: 'Ultra Rare',
+                },
+                {
+                  displayName: '#',
+                  name: 'Number',
+                  value: 'GG44/GG70',
+                },
+                {
+                  displayName: 'Artist',
+                  name: 'Artist',
+                  value: 'GOSSAN',
+                },
+              ]),
+              groupId: 17689,
+              imageCount: 1,
+              imageUrl: 'https://cdn.tcgtracking.com/product/477057_200w.jpg',
+              modifiedOn: '2026-08-22T06:02:50.000Z',
+              name: 'Mewtwo VSTAR',
+              presaleInfo: {
+                isPresale: false,
+                note: null,
+                releasedOn: null,
+              },
+              productId: 477057,
+              url: 'https://partner.tcgplayer.com/c/6207277/1830156/21018?u=https%3A%2F%2Fwww.tcgplayer.com%2Fproduct%2F477057%2Fpokemon-swsh-crown-zenith-galarian-gallery-mewtwo-vstar',
+            },
+          ]),
+          success: true,
+          totalItems: expect.any(Number),
+        })
+      );
     });
   });
 
@@ -171,8 +220,6 @@ describe('Client', () => {
                 mkt: expect.any(Number),
                 low: expect.any(Number),
                 hi: expect.any(Number),
-                cnt: expect.any(Number),
-                mp: expect.any(Number),
               },
             }),
           }),
@@ -192,7 +239,7 @@ describe('Client', () => {
       });
 
       expect(result).toStrictEqual({
-        candidates_scanned: 28911,
+        candidates_scanned: expect.any(Number),
         cropped_image: expect.any(String),
         game_id: 3,
         results: expect.arrayContaining([

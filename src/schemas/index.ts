@@ -2,6 +2,8 @@ export * from './CategoryListSchema';
 export * from './CategorySchema';
 export * from './ExpandedProductSchema';
 export * from './MetaSchema';
+export * from './ProductDetailListSchema';
+export * from './ProductDetailSchema';
 export * from './ProductListSchema';
 export * from './ProductPriceListSchema';
 export * from './ProductPriceSchema';
